@@ -33,3 +33,4 @@ function(dronesim_add_test name)
 endfunction()
 
 dronesim_add_test(test_bounded_queue)
+dronesim_add_test(test_mailbox)
