@@ -7,14 +7,21 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(Threads REQUIRED)
 
-# Headers live in include/dronesim/. Every target links this to see them.
-add_library(dronesim_core INTERFACE)
-target_include_directories(dronesim_core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_libraries(dronesim_core INTERFACE Threads::Threads)
+# The shared code: headers in include/dronesim/, sources in src/core/.
+# Header-only templates (BoundedQueue, Mailbox) need no .cpp; regular classes do.
+add_library(dronesim_core STATIC
+  src/core/fixed_rate_loop.cpp
+)
+target_include_directories(dronesim_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(dronesim_core PUBLIC Threads::Threads)
+if(WIN32)
+  target_link_libraries(dronesim_core PUBLIC winmm)  # timeBeginPeriod (timer_resolution.hpp)
+  target_compile_definitions(dronesim_core PUBLIC _WIN32_WINNT=0x0A00 NOMINMAX)  # Windows 10+ APIs
+endif()
 if(MSVC)
-  target_compile_options(dronesim_core INTERFACE /W4)
+  target_compile_options(dronesim_core PUBLIC /W4)
 else()
-  target_compile_options(dronesim_core INTERFACE -Wall -Wextra -Wpedantic)
+  target_compile_options(dronesim_core PUBLIC -Wall -Wextra -Wpedantic)
 endif()
 
 add_executable(drone_sim src/drone_sim.cpp)
@@ -34,3 +41,4 @@ endfunction()
 
 dronesim_add_test(test_bounded_queue)
 dronesim_add_test(test_mailbox)
+dronesim_add_test(test_fixed_rate_loop)
