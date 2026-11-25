@@ -30,7 +30,7 @@ ctest --test-dir build --output-on-failure
 - [x] `BoundedQueue<T>`: thread-safe queue between threads (mutex + condition variables)
 - [x] `BoundedQueue::pop_for(timeout)`: lets the receiver notice that packets stopped
 - [x] `Mailbox<T>`: holds only the latest value (statistics for the status board)
-- [ ] `FixedRateLoop`: sends at exactly 50 Hz
+- [x] `FixedRateLoop`: sends at exactly 50 Hz
 - [ ] Packet: byte-by-byte layout, flag bits, little-endian fields
 - [ ] CRC-16/CCITT, with a test that flips every bit of a packet
 - [ ] `SequenceTracker`: lost / duplicate / out-of-order counting, 16-bit wraparound
