@@ -11,6 +11,7 @@ find_package(Threads REQUIRED)
 # Header-only templates (BoundedQueue, Mailbox) need no .cpp; regular classes do.
 add_library(dronesim_core STATIC
   src/core/fixed_rate_loop.cpp
+  src/core/packet.cpp
 )
 target_include_directories(dronesim_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(dronesim_core PUBLIC Threads::Threads)
@@ -42,3 +43,4 @@ endfunction()
 dronesim_add_test(test_bounded_queue)
 dronesim_add_test(test_mailbox)
 dronesim_add_test(test_fixed_rate_loop)
+dronesim_add_test(test_packet)

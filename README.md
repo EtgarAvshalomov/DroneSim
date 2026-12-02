@@ -31,7 +31,7 @@ ctest --test-dir build --output-on-failure
 - [x] `BoundedQueue::pop_for(timeout)`: lets the receiver notice that packets stopped
 - [x] `Mailbox<T>`: holds only the latest value (statistics for the status board)
 - [x] `FixedRateLoop`: sends at exactly 50 Hz
-- [ ] Packet: byte-by-byte layout, flag bits, little-endian fields
+- [x] Packet: byte-by-byte layout, flag bits, little-endian fields
 - [ ] CRC-16/CCITT, with a test that flips every bit of a packet
 - [ ] `SequenceTracker`: lost / duplicate / out-of-order counting, 16-bit wraparound
 - [ ] `LinkState`: WAITING, CONNECTED, DEGRADED, LOST (with hysteresis and a watchdog)
