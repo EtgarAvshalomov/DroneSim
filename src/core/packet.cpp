@@ -1,4 +1,5 @@
 #include "dronesim/packet.hpp"
+#include "dronesim/crc.hpp"
 
 namespace dronesim {
 
@@ -55,6 +56,8 @@ PacketBytes pack(const Message& msg) {
     packet[10] = msg.battery_pct;
     write_u16_le(&packet[11], msg.altitude_dm);
     write_u16_le(&packet[13], msg.speed_cms);
+    std::uint16_t crc = crc16_ccitt(packet.data(), kCrcOffset);
+    write_u16_le(&packet[kCrcOffset], crc);
     return packet;
 }
 
@@ -70,6 +73,10 @@ UnpackResult unpack(const std::uint8_t* data, std::size_t size) {
     }
     if(data[2] != kProtocolVersion){
         result.status = UnpackStatus::BadVersion;
+        return result;
+    }
+    if(read_u16_le(&data[kCrcOffset]) != crc16_ccitt(data, kCrcOffset)){
+        result.status = UnpackStatus::BadCrc;
         return result;
     }
     decode_flags(data[3], result.message);

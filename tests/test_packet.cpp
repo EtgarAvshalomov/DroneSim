@@ -2,6 +2,7 @@
 #include <vector>
 
 #include "check.h"
+#include "dronesim/crc.hpp"
 #include "dronesim/packet.hpp"
 
 using namespace dronesim;
@@ -169,6 +170,48 @@ static void test_unpack_checks_length_before_reading() {
     CHECK(unpack(one, 1).status == UnpackStatus::BadLength);
 }
 
+// ---- CRC ----
+
+static void test_pack_writes_crc_little_endian() {
+    const PacketBytes p = pack(sample_message());
+    const std::uint16_t crc = crc16_ccitt(p.data(), kCrcOffset);
+    CHECK(p[15] == static_cast<std::uint8_t>(crc));
+    CHECK(p[16] == static_cast<std::uint8_t>(crc >> 8));
+}
+
+static void test_unpack_rejects_corrupted_payload() {
+    PacketBytes p = pack(sample_message());
+    p[10] ^= 0x01;  // battery 87 -> 86, a believable value
+    CHECK(unpack(p.data(), p.size()).status == UnpackStatus::BadCrc);
+}
+
+static void test_unpack_rejects_corrupted_crc() {
+    PacketBytes p = pack(sample_message());
+    p[16] ^= 0x80;
+    CHECK(unpack(p.data(), p.size()).status == UnpackStatus::BadCrc);
+}
+
+static void test_every_single_bit_flip_is_rejected() {
+    // Flip each of the 136 bits in turn. Bits in the sync and version bytes
+    // are caught by those checks first; every other bit must be caught by the CRC.
+    const PacketBytes good = pack(sample_message());
+    int accepted = 0;
+    int wrong_status = 0;
+    for (std::size_t bit = 0; bit < kPacketSize * 8; ++bit) {
+        PacketBytes p = good;
+        p[bit / 8] ^= static_cast<std::uint8_t>(1u << (bit % 8));
+        const UnpackStatus s = unpack(p.data(), p.size()).status;
+        if (s == UnpackStatus::Ok) ++accepted;
+        const std::size_t byte = bit / 8;
+        const UnpackStatus expected = byte <= 1   ? UnpackStatus::BadSync
+                                      : byte == 2 ? UnpackStatus::BadVersion
+                                                  : UnpackStatus::BadCrc;
+        if (s != expected) ++wrong_status;
+    }
+    CHECK(accepted == 0);
+    CHECK(wrong_status == 0);
+}
+
 int main() {
     RUN(test_write_u16_puts_low_byte_first);
     RUN(test_write_u32_puts_low_byte_first);
@@ -184,5 +227,9 @@ int main() {
     RUN(test_unpack_rejects_bad_sync);
     RUN(test_unpack_rejects_bad_version);
     RUN(test_unpack_checks_length_before_reading);
+    RUN(test_pack_writes_crc_little_endian);
+    RUN(test_unpack_rejects_corrupted_payload);
+    RUN(test_unpack_rejects_corrupted_crc);
+    RUN(test_every_single_bit_flip_is_rejected);
     return finish();
 }

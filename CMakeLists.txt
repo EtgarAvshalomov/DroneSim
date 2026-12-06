@@ -10,6 +10,7 @@ find_package(Threads REQUIRED)
 # The shared code: headers in include/dronesim/, sources in src/core/.
 # Header-only templates (BoundedQueue, Mailbox) need no .cpp; regular classes do.
 add_library(dronesim_core STATIC
+  src/core/crc.cpp
   src/core/fixed_rate_loop.cpp
   src/core/packet.cpp
 )
@@ -44,3 +45,4 @@ dronesim_add_test(test_bounded_queue)
 dronesim_add_test(test_mailbox)
 dronesim_add_test(test_fixed_rate_loop)
 dronesim_add_test(test_packet)
+dronesim_add_test(test_crc)
