@@ -50,7 +50,8 @@ std::uint32_t read_u32_le(const std::uint8_t* src);
 std::uint8_t encode_flags(const Message& msg);
 void decode_flags(std::uint8_t flags, Message& msg);
 
-// Message -> 17 bytes. The CRC bytes (15, 16) are left as zero for now.
+// Message -> 17 bytes. Bytes 15-16 hold crc16_ccitt over bytes 0..14,
+// little-endian like the other fields.
 PacketBytes pack(const Message& msg);
 
 enum class UnpackStatus {
@@ -58,7 +59,7 @@ enum class UnpackStatus {
     BadLength,   // not exactly kPacketSize bytes
     BadSync,     // bytes 0, 1 are not 0xAA 0x55
     BadVersion,  // byte 2 is not kProtocolVersion
-    BadCrc,      // checksum does not match (checked once CRC is added)
+    BadCrc,      // bytes 15-16 do not match the CRC of bytes 0..14
 };
 
 struct UnpackResult {
