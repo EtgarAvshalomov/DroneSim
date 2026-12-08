@@ -33,7 +33,7 @@ ctest --test-dir build --output-on-failure
 - [x] `FixedRateLoop`: sends at exactly 50 Hz
 - [x] Packet: byte-by-byte layout, flag bits, little-endian fields
 - [x] CRC-16/CCITT, with a test that flips every bit of a packet
-- [ ] `SequenceTracker`: lost / duplicate / out-of-order counting, 16-bit wraparound
+- [x] `SequenceTracker`: lost / duplicate / out-of-order counting, 16-bit wraparound
 - [ ] `LinkState`: WAITING, CONNECTED, DEGRADED, LOST (with hysteresis and a watchdog)
 - [ ] Fault injector: drop, duplicate, reorder, corrupt
 - [ ] UDP socket wrapper (Winsock on Windows)
