@@ -12,6 +12,7 @@ find_package(Threads REQUIRED)
 add_library(dronesim_core STATIC
   src/core/crc.cpp
   src/core/fixed_rate_loop.cpp
+  src/core/link_state.cpp
   src/core/packet.cpp
   src/core/sequence_tracker.cpp
 )
@@ -48,3 +49,4 @@ dronesim_add_test(test_fixed_rate_loop)
 dronesim_add_test(test_packet)
 dronesim_add_test(test_crc)
 dronesim_add_test(test_sequence_tracker)
+dronesim_add_test(test_link_state)
