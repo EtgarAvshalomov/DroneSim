@@ -13,6 +13,7 @@ add_library(dronesim_core STATIC
   src/core/crc.cpp
   src/core/fixed_rate_loop.cpp
   src/core/packet.cpp
+  src/core/sequence_tracker.cpp
 )
 target_include_directories(dronesim_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(dronesim_core PUBLIC Threads::Threads)
@@ -46,3 +47,4 @@ dronesim_add_test(test_mailbox)
 dronesim_add_test(test_fixed_rate_loop)
 dronesim_add_test(test_packet)
 dronesim_add_test(test_crc)
+dronesim_add_test(test_sequence_tracker)
