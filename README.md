@@ -35,7 +35,7 @@ ctest --test-dir build --output-on-failure
 - [x] CRC-16/CCITT, with a test that flips every bit of a packet
 - [x] `SequenceTracker`: lost / duplicate / out-of-order counting, 16-bit wraparound
 - [x] `LinkState`: WAITING, CONNECTED, DEGRADED, LOST (with hysteresis and a watchdog)
-- [ ] Fault injector: drop, duplicate, reorder, corrupt
+- [x] Fault injector: drop, duplicate, reorder, corrupt
 - [ ] UDP socket wrapper (Winsock on Windows)
 - [ ] `drone_sim`: generator thread and transmit thread
 - [ ] `ground_station`: receive, process and display threads, alerts, `events.csv`
