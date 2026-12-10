@@ -11,6 +11,7 @@ find_package(Threads REQUIRED)
 # Header-only templates (BoundedQueue, Mailbox) need no .cpp; regular classes do.
 add_library(dronesim_core STATIC
   src/core/crc.cpp
+  src/core/fault_injector.cpp
   src/core/fixed_rate_loop.cpp
   src/core/link_state.cpp
   src/core/packet.cpp
@@ -50,3 +51,4 @@ dronesim_add_test(test_packet)
 dronesim_add_test(test_crc)
 dronesim_add_test(test_sequence_tracker)
 dronesim_add_test(test_link_state)
+dronesim_add_test(test_fault_injector)
