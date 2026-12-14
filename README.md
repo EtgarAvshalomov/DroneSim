@@ -36,7 +36,7 @@ ctest --test-dir build --output-on-failure
 - [x] `SequenceTracker`: lost / duplicate / out-of-order counting, 16-bit wraparound
 - [x] `LinkState`: WAITING, CONNECTED, DEGRADED, LOST (with hysteresis and a watchdog)
 - [x] Fault injector: drop, duplicate, reorder, corrupt
-- [ ] UDP socket wrapper (Winsock on Windows)
+- [x] UDP socket wrapper (Winsock on Windows)
 - [ ] `drone_sim`: generator thread and transmit thread
 - [ ] `ground_station`: receive, process and display threads, alerts, `events.csv`
 - [ ] Results in this README: injected vs detected for 10,000 packets, arrival jitter, status board screenshot
