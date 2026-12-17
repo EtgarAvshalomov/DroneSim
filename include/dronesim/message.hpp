@@ -12,7 +12,7 @@ struct Message {
     std::uint32_t time_ms{0};      // milliseconds since the sender started
     std::uint8_t battery_pct{0};   // 0..100
     std::uint16_t altitude_dm{0};  // decimeters: 123.4 m is sent as 1234
-    std::uint16_t speed_cms{0};    // centimeters per second
+    std::uint16_t speed_cms{0};    // ground speed (horizontal), centimeters per second
     bool armed{false};             // flag bit 0
     bool gps_fix{false};           // flag bit 1
     bool camera_on{false};         // flag bit 2

@@ -13,8 +13,10 @@ add_library(dronesim_core STATIC
   src/core/crc.cpp
   src/core/fault_injector.cpp
   src/core/fixed_rate_loop.cpp
+  src/core/flight_script.cpp
   src/core/link_state.cpp
   src/core/packet.cpp
+  src/core/sender_options.cpp
   src/core/sequence_tracker.cpp
 )
 target_include_directories(dronesim_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -54,6 +56,8 @@ dronesim_add_test(test_crc)
 dronesim_add_test(test_sequence_tracker)
 dronesim_add_test(test_link_state)
 dronesim_add_test(test_fault_injector)
+dronesim_add_test(test_flight_script)
+dronesim_add_test(test_sender_options)
 if(WIN32)
   dronesim_add_test(test_udp_socket)
 endif()
