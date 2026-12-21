@@ -6,3 +6,4 @@ out/
 *.obj
 *.o
 docs/
+events.csv

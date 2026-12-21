@@ -38,7 +38,7 @@ ctest --test-dir build --output-on-failure
 - [x] Fault injector: drop, duplicate, reorder, corrupt
 - [x] UDP socket wrapper (Winsock on Windows)
 - [x] `drone_sim`: generator thread and transmit thread
-- [ ] `ground_station`: receive, process and display threads, alerts, `events.csv`
+- [x] `ground_station`: receive, process and display threads, alerts, `events.csv`
 - [ ] Results in this README: injected vs detected for 10,000 packets, arrival jitter, status board screenshot
 
 ## Layout
