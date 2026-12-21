@@ -9,8 +9,10 @@
 #include <vector>
 #include <fstream>
 
+#include "dronesim/arrival_jitter.hpp"
 #include "dronesim/bounded_queue.hpp"
 #include "dronesim/fixed_rate_loop.hpp"
+#include "dronesim/flight_script.hpp"
 #include "dronesim/ground_processor.hpp"
 #include "dronesim/mailbox.hpp"
 #include "dronesim/sender_options.hpp"
@@ -44,11 +46,15 @@ struct Datagram {
 
 int main() {
     std::signal(SIGINT, on_ctrl_c);
+#ifdef SIGBREAK
+    std::signal(SIGBREAK, on_ctrl_c);  // Ctrl+Break on Windows
+#endif
     try {
         UdpSocket socket(kDefaultPort);
         BoundedQueue<Datagram> queue(256);
         std::atomic<std::uint64_t> queue_drops{0};
         GroundStats final_stats{};
+        JitterStats final_jitter{};
         Mailbox<GroundStats> board;
 
         std::thread receiver([&] {
@@ -68,10 +74,12 @@ int main() {
             csv << "time_ms,event,value\n";
             const auto start = GroundProcessor::Clock::now();
             GroundProcessor processor;
+            ArrivalJitter jitter{std::chrono::milliseconds{kTickMs}, std::chrono::milliseconds{1}};
             std::vector<Event> events;
             while (true) {
                 auto d = queue.pop_for(std::chrono::milliseconds{100});
                 if (d) {
+                    jitter.on_arrival(d->arrived);
                     processor.on_datagram(d->bytes.data(), d->size, d->arrived, events);
                 } else if (!g_running) {
                     break;
@@ -92,6 +100,7 @@ int main() {
                 board.put(processor.stats());
             }
             final_stats = processor.stats();
+            final_jitter = jitter.stats();
         });
 
         std::thread display([&] {
@@ -140,6 +149,14 @@ int main() {
             static_cast<unsigned long long>(final_stats.sequence.duplicates),
             static_cast<unsigned long long>(final_stats.sequence.late),
             static_cast<unsigned long long>(queue_drops.load()));
+
+        const auto ms = [](std::int64_t us) { return static_cast<double>(us) / 1000.0; };
+        const double within_pct = final_jitter.intervals == 0
+            ? 0.0
+            : 100.0 * static_cast<double>(final_jitter.within_tolerance) / static_cast<double>(final_jitter.intervals);
+        std::printf("arrival gaps %llu: min %.3f ms, mean %.3f ms, max %.3f ms, within 20 +/- 1 ms %.1f%%\n",
+            static_cast<unsigned long long>(final_jitter.intervals),
+            ms(final_jitter.min_us), ms(final_jitter.mean_us), ms(final_jitter.max_us), within_pct);
 
         return 0;
     } catch (const std::exception& e) {

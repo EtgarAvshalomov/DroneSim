@@ -1,7 +1,8 @@
 #include "dronesim/fixed_rate_loop.hpp"
 
 #include <stdexcept>
-#include <thread>
+
+#include "dronesim/precise_sleep.hpp"
 
 namespace dronesim {
 
@@ -17,7 +18,7 @@ bool FixedRateLoop::wait_next() {
         next_deadline_ = now + period_;
         return false;
     }
-    std::this_thread::sleep_until(next_deadline_);
+    sleep_until_precise(next_deadline_);
     next_deadline_ += period_;
     return true;
 }
