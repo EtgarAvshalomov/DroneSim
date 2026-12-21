@@ -90,6 +90,25 @@ static void test_no_burst_after_overrun() {
     CHECK(loop.overruns() == 1);
 }
 
+// Every single period must be close to the requested one, not only the
+// total. A sleep that wakes on the 15.6 ms system tick still gets the total
+// right, but its periods come out as 15.6 or 31.2 ms instead of 20.
+static void test_each_period_is_steady() {
+    FixedRateLoop loop(20ms);
+    loop.wait_next();
+    auto last = Clock::now();
+    const int periods = 50;
+    int steady = 0;
+    for (int i = 0; i < periods; ++i) {
+        loop.wait_next();
+        const auto now = Clock::now();
+        const auto gap = now - last;
+        if (gap >= 18ms && gap <= 22ms) ++steady;
+        last = now;
+    }
+    CHECK(steady >= periods * 9 / 10);
+}
+
 int main() {
     dronesim::TimerResolution fine_timer;
     RUN(test_rejects_bad_period);
@@ -97,5 +116,6 @@ int main() {
     RUN(test_work_time_does_not_cause_drift);
     RUN(test_overrun_is_detected);
     RUN(test_no_burst_after_overrun);
+    RUN(test_each_period_is_steady);
     return finish();
 }
