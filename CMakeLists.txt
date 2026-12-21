@@ -14,6 +14,7 @@ add_library(dronesim_core STATIC
   src/core/fault_injector.cpp
   src/core/fixed_rate_loop.cpp
   src/core/flight_script.cpp
+  src/core/ground_processor.cpp
   src/core/link_state.cpp
   src/core/packet.cpp
   src/core/sender_options.cpp
@@ -58,6 +59,7 @@ dronesim_add_test(test_link_state)
 dronesim_add_test(test_fault_injector)
 dronesim_add_test(test_flight_script)
 dronesim_add_test(test_sender_options)
+dronesim_add_test(test_ground_processor)
 if(WIN32)
   dronesim_add_test(test_udp_socket)
 endif()
